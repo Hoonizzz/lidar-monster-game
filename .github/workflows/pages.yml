@@ -24,11 +24,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Test game rules and audio
-        run: node --test nightmare.test.js nightmare-audio.test.js
+        run: node --test nightmare.test.js nightmare-audio.test.js nightmare-map.test.js
       - name: Prepare static game files
         run: |
-          mkdir -p _site
-          cp index.html nightmare-engine.js nightmare-audio.js nightmare-game.js _site/
+          mkdir -p _site/asset/models
+          cp index.html nightmare-engine.js nightmare-audio.js nightmare-map.js nightmare-game.js _site/
+          cp asset/models/Map.json asset/models/Map.bin.gz asset/models/Map.nav.gz _site/asset/models/
           touch _site/.nojekyll
       - name: Setup Pages
         uses: actions/configure-pages@v5

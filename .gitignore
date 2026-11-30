@@ -1,0 +1,6 @@
+# Preserve the large Rhino source locally; deploy the generated mesh instead.
+asset/models/*.obj
+asset/models/*.mtl
+asset/models/*.bin
+_site/
+.qa-*
