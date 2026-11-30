@@ -26,7 +26,7 @@ class Game{
   for(const other of this.agents)if(other!==a&&!['eliminated','escaped'].includes(other.state)&&this.visible(a,other,range,Math.max(angle,80)))a.memory.sightings.set(other.id,{id:other.id,x:other.x,z:other.z,t:this.time,state:other.state,hp:other.hp});
   const tone=this.tone(a);if(tone!==null)a.memory.tones.set(cell,tone);
  }
- pulse(a){if(!active(a)||a.pulses<=0||this.time<a.nextPulse)return false;a.pulses--;a.pulseUntil=this.time+this.rules.pulseLife;a.nextPulse=a.pulseUntil;this.sense(a,this.rules.pulseRange,this.rules.pulseAngle);if(a.role==='finder')for(const p of this.papers)if(!p.collected&&this.visible(a,p,this.rules.paperRange,this.rules.pulseAngle)){p.revealed=true;a.memory.objects.set(p.id,{...p});this.log('reveal',`${a.id}: 괴담 종이 발견`,a.id)}this.log('pulse',`${a.id}: 펄스 (${a.pulses}회 남음)`,a.id);return true}
+ pulse(a){if(!active(a)||a.pulses<=0||this.time<a.nextPulse)return false;a.pulses--;a.pulseUntil=this.time+this.rules.pulseLife;a.nextPulse=a.pulseUntil;this.sense(a,this.rules.pulseRange,this.rules.pulseAngle);this.log('pulse',`${a.id}: 펄스 (${a.pulses}회 남음)`,a.id);return true}
  move(a,dx,dz,dt,speed){if(!active(a))return;const d=Math.hypot(dx,dz);if(!d)return;let step=speed*dt*(this.time<a.boostUntil?this.rules.boostMultiplier:1)*(this.time<a.slowUntil?.45:1);let hit=false;const nx=a.x+dx/d*step,nz=a.z+dz/d*step;if(!this.blocked(nx,a.z,.27))a.x=nx;else hit=true;if(!this.blocked(a.x,nz,.27))a.z=nz;else hit=true;
   if(hit){a.slowUntil=this.time+.4;a.stats.collisions++;a.memory.cells.set(this.index({x:nx,z:nz}),0)}
  }

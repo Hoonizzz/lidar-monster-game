@@ -38,12 +38,20 @@ test('candy cane stops at walls, has finite ammunition, and hits visible survivo
  const g=make();g.santa.think=Infinity;for(const a of g.agents)a.think=Infinity;g.projectiles=[{x:11,z:12,dx:1,dz:0,life:2}];g.tick(.4,'F1');assert.equal(g.projectiles.length,0);
  const a=g.agents[0];Object.assign(a,{x:5,z:5});g.projectiles=[{x:4.3,z:5,dx:1,dz:0,life:2}];g.tick(.1,'F1');assert.equal(a.hp,1);assert.equal(g.santa.ammo,5);
 });
-test('timeout, resource exhaustion, and reset are explicit',()=>{
- const g=make();for(const a of g.agents.filter(a=>a.role==='finder'))a.pulses=0;g.checkEnd();assert.match(g.reason,/펄스 소진/);g.reset();assert.equal(g.ended,false);assert.equal(g.agents[0].pulses,2);assert.equal(g.santa.ammo,5);g.time=g.rules.matchTime;g.checkEnd();assert.equal(g.reason,'산타 승리');
+test('timeout and reset work; depleted pulses do not cause defeat',()=>{
+ const g=make();for(const a of g.agents.filter(a=>a.role==='finder'))a.pulses=0;g.checkEnd();assert.equal(g.ended,false);g.reset();assert.equal(g.ended,false);assert.equal(g.agents[0].pulses,2);assert.equal(g.santa.ammo,5);g.time=g.rules.matchTime;g.checkEnd();assert.equal(g.reason,'산타 승리');
 });
 test('all autonomous roles leave their starts without crossing geometry',()=>{
  const g=make(),starts=g.agents.map(a=>({x:a.x,z:a.z}));for(let i=0;i<300;i++)g.tick(.1,null);for(let i=0;i<g.agents.length;i++){const a=g.agents[i];assert.ok(Math.hypot(a.x-starts[i].x,a.z-starts[i].z)>1,a.id+' must move');assert.equal(g.blocked(a.x,a.z,.25),false,a.id+' remains outside walls');assert.ok(a.track.length>0)}
 });
 test('active bodies keep physical separation without entering a wall',()=>{
  const g=make(),a=g.agents[0],b=g.agents[1];Object.assign(a,{x:5,z:5});Object.assign(b,{x:5,z:5});g.separateAgents();assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>=.539);assert.equal(g.blocked(a.x,a.z,.27),false);assert.equal(g.blocked(b.x,b.z,.27),false);
+});
+test('basic scan finds and collects paper with no pulses, and collection restores charge',()=>{
+ const g=make(),a=g.agents[0],p=g.papers[0];Object.assign(a,{x:p.x,z:p.z+1,yaw:0,pulses:0,scanCharge:100});g.sense(a);assert.equal(p.revealed,true);assert.ok(a.memory.objects.has(p.id));g.interact(a,.1,true);assert.equal(p.collected,true);assert.equal(a.scanCharge,20100);assert.equal(a.pulses,0);
+});
+test('scan charge drains only on use, clamps at zero, and refills from potions up to capacity',()=>{
+ const g=make(),a=g.agents[0],h=g.agents[2];g.tick(.1,a.id,{scan:false});assert.equal(a.scanCharge,60000);g.tick(1,a.id,{scan:true});assert.equal(a.scanCharge,59600);a.scanCharge=1;g.tick(.1,a.id,{scan:true});assert.equal(a.scanCharge,0);
+ g.potions.push({id:'charge-test',type:'heal',x:a.x,z:a.z,owner:h.id,ready:0,expires:100});g.tick(.1,a.id,{scan:false});assert.equal(a.scanCharge,20000);assert.equal(a.hp,2);assert.equal(h.stats.healing,0);assert.equal(g.potions.some(p=>p.id==='charge-test'),false);
+ a.scanCharge=59900;g.refillScan(a);assert.equal(a.scanCharge,60000);g.reset();assert.equal(g.agents[0].scanCharge,60000);
 });
