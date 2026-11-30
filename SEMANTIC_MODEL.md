@@ -2,7 +2,7 @@
 
 ## 범위와 실행
 
-`index.html.html`을 브라우저로 연다. 같은 폴더의 `nightmare-engine.js`, `nightmare-audio.js`, `nightmare-game.js`도 필요하다. 외부 라이브러리나 서버 없이 실행한다.
+`index.html`을 브라우저로 연다. 같은 폴더의 `nightmare-engine.js`, `nightmare-audio.js`, `nightmare-game.js`도 필요하다. 외부 라이브러리나 서버 없이 실행한다.
 
 기존 36 × 36 × 3m 공간의 벽·통로·기둥 배치를 유지한다. 실제 도서관의 측량 자료로 간주하지 않는다. 파인더 2명, 힐러 2명, 산타 1명을 배치한다. 캐릭터·종이·포션·폐기함·출구는 임시 형태로 스캔된다. 이후 3D 모델을 연결할 때 규칙 엔진은 유지할 수 있다.
 
