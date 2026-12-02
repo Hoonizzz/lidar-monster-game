@@ -1,0 +1,31 @@
+﻿const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+const E=require('./nightmare-entities'),{Game}=require('./nightmare-engine'),M=require('./nightmare-map');
+const read=file=>{const b=fs.readFileSync(file);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)},asset=name=>{const a=E.parseGLB(read(name+'.glb'));a.samples=E.surfaceSamples(a,E.parseNPY(read(name+'_points.npy')));return a};
+const gold=asset('forgotten_blueprint'),characters=Object.fromEntries(E.CHARACTERS.map(name=>[name,asset('gsapp_characters/'+name)]));
+test('gold clue uses exactly the supplied 6,000 particles, #FFD54A and specified floating cycles',()=>{
+ assert.equal(gold.samples.length,6000);assert.deepEqual(E.BLUEPRINT.color,[1,213/255,74/255]);assert.equal(E.BLUEPRINT.size,1.5);
+ const e=new E.BlueprintEntity(gold,'paper1'),p={x:2,y:5,z:3};e.pose(p,0);assert.equal(e.parts[0].matrix[13],5.25);e.pose(p,.625);assert.ok(Math.abs(e.parts[0].matrix[13]-5.33)<1e-5);e.pose(p,1.875);assert.ok(Math.abs(e.parts[0].matrix[13]-5.17)<1e-5);e.pose(p,0);const initial=Array.from(e.parts[0].matrix);e.pose(p,8);for(const i of [0,2,8,10])assert.ok(Math.abs(e.parts[0].matrix[i]-initial[i])<1e-5);
+});
+test('discovery persists without rescanning; pickup disperses the existing points then fades to zero',()=>{
+ const e=new E.BlueprintEntity(gold,'paper1').pose({x:0,y:0,z:0},0);e.discover('F1');assert.equal(e.discovered.has('H1'),false);e.pose({x:0,y:0,z:0},100);assert.ok(e.discovered.has('F1'));const before=e.updatePoints(100).slice();e.collect(100);assert.deepEqual(e.updatePoints(100),before);assert.equal(e.alpha(101),.5);const later=e.updatePoints(101);assert.ok(Math.hypot(later[0]-before[0],later[1]-before[1],later[2]-before[2])>.2);assert.equal(e.alpha(102),0);e.collect(103);assert.equal(e.burstAt,100);
+});
+test('four distinct character assets preserve their required accessories',()=>{
+ const expected={AAD:['drawing_tube','30_degree_set_square'],AUD:['city_base','building_3_2'],RED:['jacket','briefcase'],CDP:['laptop_keyboard','laptop_screen','backpack']};for(const name of E.CHARACTERS){const a=characters[name];assert.equal(a.samples.length,10000);for(const part of expected[name])assert.ok(a.parts.some(p=>p.name===part));const e=new E.CharacterEntity(a,'actor',name).pose({x:0,y:0,z:0,yaw:0,state:'healthy'},0);assert.ok(e.raycast(0,1.35,-3,0,0,1,5));assert.equal(e.pointsFor('viewer').length,0);e.reveal('viewer',0);assert.equal(e.pointsFor('viewer').length,3);assert.equal(e.pointsFor('other').length,0)}
+});
+test('walking and running articulate limbs; briefcase and set square stay attached to the hand',()=>{
+ for(const name of E.CHARACTERS){const e=new E.CharacterEntity(characters[name],'actor',name),a={x:3,y:2,z:4,yaw:0,state:'healthy',motion:{speed:0,phase:0,yaw:0,turnRate:0}};e.pose(a,0);const idle=e.parts.find(p=>p.name==='L_shin').matrix.slice();a.motion={speed:2.5,phase:1,yaw:.4,turnRate:1};e.pose(a,1);const walk=e.parts.find(p=>p.name==='L_shin').matrix.slice();assert.notDeepEqual(walk,idle);a.motion.speed=4.5;e.pose(a,1);assert.notDeepEqual(e.parts.find(p=>p.name==='L_shin').matrix,walk);for(const accessory of name==='AAD'?['30_degree_set_square']:name==='RED'?['briefcase','case_handle']:[]){assert.deepEqual(e.parts.find(p=>p.name===accessory).matrix,e.parts.find(p=>p.name==='R_hand').matrix)}}
+});
+test('GLB-derived body contacts stop at mesh walls and permit free space',()=>{
+ const wall=Float32Array.from([.1,0,-2,.1,3,-2,.1,0,2,.1,3,-2,.1,3,2,.1,0,2]),b=M.buildBVH(wall),mesh=new M.Mesh(b.triangles,b.nodes);for(const name of E.CHARACTERS){const c=new E.CharacterCollider(characters[name]);assert.ok(c.contacts.length>=24);assert.equal(c.canOccupy(mesh,{yaw:0},0,0,0),false);assert.equal(c.canOccupy(mesh,{yaw:0},-1,0,0),true)}
+});
+test('every selection has one human, three AI companions, and identical clue/potion abilities',()=>{
+ for(const name of E.CHARACTERS){const g=new Game({studio:true,character:name,seed:42,randomSpawns:false}),a=g.agents.find(a=>a.character===name);assert.equal(g.playerId,a.id);assert.equal(g.agents.filter(a=>a.controller==='human').length,1);assert.equal(g.agents.filter(a=>a.controller==='ai').length,3);for(const b of g.agents.slice(0,4)){assert.ok(g.canFind(b));assert.ok(g.canHeal(b));assert.equal(b.hp,2);assert.equal(b.pulses,2)}const p=g.papers[0];Object.assign(a,{x:p.x,y:0,z:p.z+1,yaw:0});g.sense(a);assert.equal(p.revealed,true);g.interact(a,.1,true);assert.equal(p.collected,true);g.reset();assert.equal(g.selectedCharacter,name);assert.equal(g.playerId,a.id)}
+});
+test('default input controls the selected character while other characters move autonomously',()=>{
+ const g=new Game({studio:true,character:'CDP',seed:12,randomSpawns:false}),a=g.agents.find(a=>a.character==='CDP'),before=g.agents.map(a=>({...a}));for(let i=0;i<20;i++)g.tick(.05,undefined,{dx:0,dz:-1,scan:true});assert.ok(a.z<before[3].z-1);assert.ok(a.motion.phase>0);assert.ok(a.motion.speed>1);assert.ok(g.agents.slice(0,3).every((b,i)=>Math.hypot(b.x-before[i].x,b.z-before[i].z)>.1));assert.throws(()=>g.selectCharacter('INVALID'));
+});
+test('all four GLB body colliders traverse the real Map2 staircase in both directions',()=>{
+ const zlib=require('node:zlib'),decode=(file,Type)=>{const b=zlib.gunzipSync(fs.readFileSync(file));return Type.decode(b.buffer.slice(b.byteOffset,b.byteOffset+b.length))},meta=JSON.parse(fs.readFileSync('asset/models/Map2.json')),mesh=decode('asset/models/Map2.bin.gz',M.Mesh),nav=decode('asset/models/Map2.nav.gz',M.Navigation),map=new M.ModelMap(mesh,meta,-1,nav),g=new Game({map,studio:true,seed:12,randomSpawns:false}),colliders=Object.fromEntries(E.CHARACTERS.map(name=>[name,new E.CharacterCollider(characters[name])]));map.characterCollider=(a,x,y,z)=>!a.character||colliders[a.character].canOccupy(mesh,a,x,y,z);
+ const route=meta.navigation.stairRoute.map(i=>nav.point(i));for(const a of g.agents.slice(0,4))for(const path of [route,route.slice().reverse()]){Object.assign(a,path[0]);a.path=path.slice(1);a.goal=path.at(-1);for(let i=0;i<600&&a.path.length;i++){g.time+=1/60;g.follow(a,1/60,2.5)}assert.ok(a.path.length<2,a.character+' failed stair traversal');assert.ok(Math.abs(a.y-path.at(-1).y)<.15)}
+});
+

@@ -78,7 +78,7 @@ class ModelMap{
  index(x,z){const xx=Math.floor(x/this.grid),zz=Math.floor(z/this.grid);return xx<0||zz<0||xx>=this.n||zz>=this.n?-1:zz*this.n+xx}
  floorAt(x,z,y){if(this.navigation){if(Number.isFinite(y))return y;const i=this.navigation.nodeAt(x,z,this.startHeight);return i>=0?this.navigation.positions[i*3+1]:this.startHeight}const i=this.index(x,z);return i>=0&&this.walkable[i]?this.floor.heights[i]:this.floor.height}
  blocked(x,z,r=.27,y){if(this.navigation){y=this.floorAt(x,z,y);const i=this.navigation.nodeAt(x,z,y);return i<0||Math.abs(this.navigation.positions[i*3+1]-y)>.6||this.mesh.bodyBlocked(x,y,z,r)}const i=this.index(x,z);return i<0||!this.walkable[i]||this.mesh.bodyBlocked(x,this.floorAt(x,z),z,r)}
- moveActor(a,dx,dz,r=.235){return moveOnMesh(this.mesh,a,dx,dz,r,(x,y,z)=>{const id=this.navigation.nodeAt(x,z,y);return id>=0&&Math.abs(this.navigation.positions[id*3+1]-y)<.55})}
+ moveActor(a,dx,dz,r=.235){return moveOnMesh(this.mesh,a,dx,dz,r,(x,y,z)=>{const id=this.navigation.nodeAt(x,z,y);return id>=0&&Math.abs(this.navigation.positions[id*3+1]-y)<.55&&(!this.characterCollider||this.characterCollider(a,x,y,z))})}
  connected(i,j){if(this.navigation)return this.navigation.neighbors(i).includes(j);const diff=j-i,dir=diff===1?0:diff===-1?1:diff===this.n?2:3;return !!(this.floor.edges[i]&(1<<dir))}
  los(a,b){const ox=a.x,oy=this.floorAt(a.x,a.z,a.y)+1.3,oz=a.z,dx=b.x-ox,dy=this.floorAt(b.x,b.z,b.y)+1.3-oy,dz=b.z-oz,d=Math.hypot(dx,dy,dz);return d<.01||!this.mesh.raycast(ox,oy,oz,dx/d,dy/d,dz/d,d-.015,.01)}
 }

@@ -81,3 +81,8 @@ M: 개인 기억 지도, 마지막 관측 위치, 현재 목표와 계획 경로
 - 경로 생성 시 계단·벽 가림뿐 아니라 런타임과 같은 이동 제어기로 양방향 통과 가능성을 검사한다.
 - 경로가 있는데 2초간 유효한 이동이 없으면 해당 간선을 20초간 피하고, 충돌 검사에 통과한 짧은 옆걸음 또는 뒷걸음 후 경로를 다시 찾는다. 캐릭터를 다른 위치로 순간이동시키지 않는다.
 - 교체 모델의 MTL은 재질 자료다. LiDAR 표면 형상은 함께 제공된 Map2.obj에서 생성한다.
+
+
+## GSAPP studio production mode
+
+The current UI uses four selectable GSAPP students (AAD, AUD, RED, CDP), one human and three autonomous AI. All four can discover and collect golden blueprint clues, use potions, rescue teammates and escape. This supersedes the earlier production finder/healer restrictions; legacy rule fixtures retain their original mode. Invisible GLBs provide ray geometry and body contacts. See [studio implementation](tools/studio-implementation.md) for exact clue parameters, animation, collision and validation.

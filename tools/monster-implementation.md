@@ -6,7 +6,8 @@ Other similarly named assets are not substituted automatically.
 
 `nightmare-entities.js` reads glTF triangle geometry into per-part BVHs.
 The monster keeps all 12 original parts and the blueprint keeps all 7.
-PLY/NPY points aim scan rays; they never reveal surfaces directly. Both
+Monster PLY/NPY points aim scan rays; they never reveal surfaces directly.
+The newer collectible and character behavior is described in `studio-implementation.md`. Both
 random scanner rays and targeted rays share the closest-hit test against
 the real map, monster and other entities. No torso/head sphere substitute
 is used. Only GL_POINTS produce visible pixels. An invisible depth pass
@@ -41,9 +42,4 @@ movement stalls were 0.2 / 1.9 / 0.2 seconds. Survivor stalls never exceeded
 every possible player interaction. Existing tests also cover both staircase
 directions, failed-edge recovery and layered-floor separation.
 
-Browser QA: `node tools/qa-entities.cjs` generates a temporary fixture;
-`node tools/qa-server.cjs` serves it at `http://127.0.0.1:5500/qa-entities.html`.
-The fixture records results in `body[data-qa-result]` and errors in
-`body[data-qa-error]`; it freezes animation scheduling, aims at a real clear
-Map2 location, validates scanned monster points, red pursuit, 3-second expiry,
-and GL error state. It never modifies the production game's public API.
+Browser QA: see `studio-implementation.md` and `node tools/qa-studio.cjs`.
