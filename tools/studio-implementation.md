@@ -70,3 +70,22 @@ element, checks all four selections, and renders with the production shaders.
 Chrome validation passed the 6,000-particle clue, persistent visibility,
 collection fade and all three simultaneously visible AI point clouds with
 no WebGL errors. It exposes no debug API in the production game.
+
+## Exit and holding-area signs
+
+`nightmare-landmarks.js` splits `Exit_and_Bin.glb` into the emergency-exit
+parts and the waste-bin parts, recenters each icon, and samples 4,000 points
+per sign. The signs float above the original exit/bin trigger locations and
+face the viewer. A locked exit is amber, an unlocked exit is green, and the
+holding-area sign is pink. Discovery persists per viewer after a valid LiDAR
+scan; the existing perception memory can also identify a known waypoint.
+
+These signs are visual-only: no collision collider, no blocking scan surface,
+no triangle depth pass, and no depth writes. Physical world geometry still
+occludes them. Exit, capture, holding and rescue triggers stay in the rule
+engine at their original locations. Signs never affect navigation or sight.
+
+Validation: add `nightmare-landmarks.test.js` to the test command. For Chrome,
+`node tools/qa-landmarks.cjs` generates `qa-landmarks.html` using the existing
+local QA server. It verifies both point clouds, scan-ray transparency and
+walking through a locked exit sign with no WebGL errors.
