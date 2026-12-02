@@ -29,7 +29,7 @@ jobs:
         run: |
           mkdir -p _site/asset/models
           cp index.html nightmare-engine.js nightmare-audio.js nightmare-map.js nightmare-game.js _site/
-          cp asset/models/Map.json asset/models/Map.bin.gz asset/models/Map.nav.gz _site/asset/models/
+          cp asset/models/Map2.json asset/models/Map2.bin.gz asset/models/Map2.nav.gz _site/asset/models/
           touch _site/.nojekyll
       - name: Setup Pages
         uses: actions/configure-pages@v5

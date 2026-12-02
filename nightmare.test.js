@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const {Game}=require('./nightmare-engine');
 const source=fs.readFileSync('nightmare-game.js','utf8');
 const solids=new Function(source.slice(source.indexOf('const MAP_SIZE='),source.indexOf('const clamp='))+'return solids;')();
-const make=()=>new Game({solids});
+const make=()=>new Game({solids,seed:185749,randomSpawns:false});
 test('fixed 36m layout: all starts and objectives reachable; local knowledge stays private',()=>{
  const g=make();assert.equal(g.size,36);assert.equal(g.agents.length,5);assert.equal(g.agents.filter(a=>a.role==='finder').length,2);g.validate();
  const a=g.agents[0],b=g.agents[1];g.sense(a);assert.ok(a.memory.cells.size>0);assert.equal(b.memory.cells.size,0);assert.equal(a.memory.objects.has('paper3'),false);
@@ -54,4 +54,14 @@ test('scan charge drains only on use, clamps at zero, and refills from potions u
  const g=make(),a=g.agents[0],h=g.agents[2];g.tick(.1,a.id,{scan:false});assert.equal(a.scanCharge,60000);g.tick(1,a.id,{scan:true});assert.equal(a.scanCharge,59600);a.scanCharge=1;g.tick(.1,a.id,{scan:true});assert.equal(a.scanCharge,0);
  g.potions.push({id:'charge-test',type:'heal',x:a.x,z:a.z,owner:h.id,ready:0,expires:100});g.tick(.1,a.id,{scan:false});assert.equal(a.scanCharge,20000);assert.equal(a.hp,2);assert.equal(h.stats.healing,0);assert.equal(g.potions.some(p=>p.id==='charge-test'),false);
  a.scanCharge=59900;g.refillScan(a);assert.equal(a.scanCharge,60000);g.reset();assert.equal(g.agents[0].scanCharge,60000);
+});
+test('stalled followers avoid the failed edge and resume along another valid route',()=>{
+ const g=make(),a=g.santa;Object.assign(a,{x:3.25,y:0,z:3.25});g.plan(a,{x:5.25,y:0,z:3.25},'순찰',true);const original=g.move;
+ g.move=()=>{};for(let i=0;i<25;i++)g.follow(a,.1,.67);assert.ok(a.blockedEdges.size>0);assert.ok(g.events.some(e=>e.type==='repath'));assert.equal(a.x,3.25);assert.equal(a.z,3.25);
+ g.move=original;for(let i=0;i<80;i++)g.follow(a,.1,.67);assert.ok(Math.hypot(a.x-3.25,a.z-3.25)>.5);assert.equal(g.blocked(a.x,a.z),false);
+});
+test('random starts are safe, separated and repeatable with an explicit seed',()=>{
+ const a=new Game({solids,seed:12}),b=new Game({solids,seed:12}),c=new Game({solids,seed:13});const positions=g=>g.agents.map(a=>[a.x,a.y,a.z]);assert.deepEqual(positions(a),positions(b));assert.notDeepEqual(positions(a),positions(c));
+ for(const agent of a.agents)assert.equal(a.blocked(agent.x,agent.z,.3,agent.y),false);for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)assert.ok(Math.hypot(a.agents[i].x-a.agents[j].x,a.agents[i].z-a.agents[j].z)>=2.5);
+ const unseeded=new Game({solids}),first=positions(unseeded);unseeded.reset();assert.notDeepEqual(first,positions(unseeded));
 });

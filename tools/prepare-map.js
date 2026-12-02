@@ -1,7 +1,7 @@
 /* Local source OBJ stays untouched; only compact runtime artifacts are published. */
 const fs=require('node:fs'),readline=require('node:readline'),path=require('node:path'),zlib=require('node:zlib');
 const {buildBVH,encode,Mesh,bakeFloor,chooseSpawns}=require('../nightmare-map');
-const input=process.argv[2]||'asset/models/Map.obj',output=input.replace(/\.obj$/i,''),FEET_TO_METERS=.3048,QUANTUM=.06;
+const input=process.argv[2]||'asset/models/Map2.obj',output=input.replace(/\.obj$/i,''),FEET_TO_METERS=.3048,QUANTUM=.06;
 async function* lines(){yield* readline.createInterface({input:fs.createReadStream(input),crlfDelay:Infinity})}
 (async()=>{
  const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];let vertexCount=0,faceCount=0;
