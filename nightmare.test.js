@@ -18,7 +18,7 @@ test('finder pulse respects cone, range, occlusion and finite charges; healer ca
 });
 test('collect three papers, unlock exit, escape and record perfect victory',()=>{
  const g=make(),a=g.agents[0];for(const p of g.papers){p.revealed=true;a.memory.objects.set(p.id,{...p});a.x=p.x;a.z=p.z;g.interact(a,.1,true)}assert.equal(g.collected,3);assert.equal(g.open,true);
- for(const b of g.agents.slice(0,4)){b.x=g.exit.x;b.z=g.exit.z;g.interact(b,.1,true)}g.checkEnd();assert.match(g.reason,/완전 승리/);assert.equal(g.ended,true);
+ for(const b of g.agents.slice(0,4)){b.x=g.exit.x;b.z=g.exit.z;g.interact(b,.1,true)}g.checkEnd();assert.match(g.reason,/Perfect victory/);assert.equal(g.ended,true);
 });
 test('damage has cooldown; second hit downs; Santa captures and deposits at the bin',()=>{
  const g=make(),a=g.agents[0],s=g.santa;Object.assign(a,{x:30,z:30});Object.assign(s,{x:30,z:31,yaw:0});assert.equal(g.hit(a),true);assert.equal(a.state,'injured');assert.equal(g.hit(a),false);g.time=3;g.hit(a);assert.equal(a.state,'downed');s.z=30.5;g.santaThink();assert.equal(a.state,'carried');assert.equal(s.carrying,a.id);s.x=g.bin.x;s.z=g.bin.z;g.tick(.1,'F1');assert.equal(a.state,'captive');assert.ok(a.deadline>g.time);
@@ -39,7 +39,7 @@ test('candy cane stops at walls, has finite ammunition, and hits visible survivo
  const a=g.agents[0];Object.assign(a,{x:5,z:5});g.projectiles=[{x:4.3,z:5,dx:1,dz:0,life:2}];g.tick(.1,'F1');assert.equal(a.hp,1);assert.equal(g.santa.ammo,5);
 });
 test('timeout and reset work; depleted pulses do not cause defeat',()=>{
- const g=make();for(const a of g.agents.filter(a=>a.role==='finder'))a.pulses=0;g.checkEnd();assert.equal(g.ended,false);g.reset();assert.equal(g.ended,false);assert.equal(g.agents[0].pulses,2);assert.equal(g.santa.ammo,5);g.time=g.rules.matchTime;g.checkEnd();assert.equal(g.reason,'산타 승리');
+ const g=make();for(const a of g.agents.filter(a=>a.role==='finder'))a.pulses=0;g.checkEnd();assert.equal(g.ended,false);g.reset();assert.equal(g.ended,false);assert.equal(g.agents[0].pulses,2);assert.equal(g.santa.ammo,5);g.time=g.rules.matchTime;g.checkEnd();assert.equal(g.reason,'Monster victory');
 });
 test('all autonomous roles leave their starts without crossing geometry',()=>{
  const g=make(),starts=g.agents.map(a=>({x:a.x,z:a.z}));for(let i=0;i<300;i++)g.tick(.1,null);for(let i=0;i<g.agents.length;i++){const a=g.agents[i];assert.ok(Math.hypot(a.x-starts[i].x,a.z-starts[i].z)>1,a.id+' must move');assert.equal(g.blocked(a.x,a.z,.25),false,a.id+' remains outside walls');assert.ok(a.track.length>0)}
@@ -56,7 +56,7 @@ test('scan charge drains only on use, clamps at zero, and refills from potions u
  a.scanCharge=59900;g.refillScan(a);assert.equal(a.scanCharge,60000);g.reset();assert.equal(g.agents[0].scanCharge,60000);
 });
 test('stalled followers avoid the failed edge and resume along another valid route',()=>{
- const g=make(),a=g.santa;Object.assign(a,{x:3.25,y:0,z:3.25});g.plan(a,{x:5.25,y:0,z:3.25},'순찰',true);const original=g.move;
+ const g=make(),a=g.santa;Object.assign(a,{x:3.25,y:0,z:3.25});g.plan(a,{x:5.25,y:0,z:3.25},'Patrolling',true);const original=g.move;
  g.move=()=>{};for(let i=0;i<25;i++)g.follow(a,.1,.67);assert.ok(a.blockedEdges.size>0);assert.ok(g.events.some(e=>e.type==='repath'));assert.equal(a.x,3.25);assert.equal(a.z,3.25);
  g.move=original;for(let i=0;i<80;i++)g.follow(a,.1,.67);assert.ok(Math.hypot(a.x-3.25,a.z-3.25)>.5);assert.equal(g.blocked(a.x,a.z),false);
 });

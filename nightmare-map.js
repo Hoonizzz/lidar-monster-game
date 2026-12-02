@@ -82,9 +82,9 @@ class ModelMap{
  connected(i,j){if(this.navigation)return this.navigation.neighbors(i).includes(j);const diff=j-i,dir=diff===1?0:diff===-1?1:diff===this.n?2:3;return !!(this.floor.edges[i]&(1<<dir))}
  los(a,b){const ox=a.x,oy=this.floorAt(a.x,a.z,a.y)+1.3,oz=a.z,dx=b.x-ox,dy=this.floorAt(b.x,b.z,b.y)+1.3-oy,dz=b.z-oz,d=Math.hypot(dx,dy,dz);return d<.01||!this.mesh.raycast(ox,oy,oz,dx/d,dy/d,dz/d,d-.015,.01)}
 }
-async function unpack(response){if(!response.ok)throw Error('맵 파일을 불러올 수 없습니다.');let buffer=await response.arrayBuffer();if(new Uint8Array(buffer)[0]===0x1f&&new Uint8Array(buffer)[1]===0x8b){if(typeof DecompressionStream==='undefined')throw Error('최신 Chrome 또는 Edge가 필요합니다.');buffer=await new Response(new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}return buffer}
+async function unpack(response){if(!response.ok)throw Error('Unable to load the map file.');let buffer=await response.arrayBuffer();if(new Uint8Array(buffer)[0]===0x1f&&new Uint8Array(buffer)[1]===0x8b){if(typeof DecompressionStream==='undefined')throw Error('A recent version of Chrome or Edge is required.');buffer=await new Response(new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}return buffer}
 async function load(base='asset/models/Map2'){
- const response=await fetch(base+'.json',{cache:'no-cache'});if(!response.ok)throw Error('맵 메타데이터를 불러올 수 없습니다.');const meta=await response.json();const [mesh,nav]=await Promise.all([fetch(base+'.bin.gz').then(unpack).then(Mesh.decode),meta.navigation?fetch(base+'.nav.gz').then(unpack).then(Navigation.decode):null]);return new ModelMap(mesh,meta,nav?-1:0,nav);
+ const response=await fetch(base+'.json',{cache:'no-cache'});if(!response.ok)throw Error('Unable to load map metadata.');const meta=await response.json();const [mesh,nav]=await Promise.all([fetch(base+'.bin.gz').then(unpack).then(Mesh.decode),meta.navigation?fetch(base+'.nav.gz').then(unpack).then(Navigation.decode):null]);return new ModelMap(mesh,meta,nav?-1:0,nav);
 }
 root.NightmareMap={buildBVH,encode,Mesh,bakeFloor,chooseSpawns,moveOnMesh,canTraverse,Navigation,ModelMap,load};if(typeof module!=='undefined')module.exports=root.NightmareMap;
 })(typeof globalThis!=='undefined'?globalThis:window);
