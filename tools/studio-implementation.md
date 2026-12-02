@@ -89,3 +89,10 @@ Validation: add `nightmare-landmarks.test.js` to the test command. For Chrome,
 `node tools/qa-landmarks.cjs` generates `qa-landmarks.html` using the existing
 local QA server. It verifies both point clouds, scan-ray transparency and
 walking through a locked exit sign with no WebGL errors.
+
+Damage feedback is separate from heartbeat: confirmed `hit` events for the
+viewed player trigger a 0.85-second red edge gradient and a subtle 0.32-second
+canvas shake. It never changes world coordinates or aim. Invulnerable hits and
+other players' damage do not trigger it; restarting/changing view clears it.
+Reduced-motion preferences disable shake while retaining the damage flash.
+`node tools/qa-feedback.cjs` generates the browser fixture `qa-feedback.html`.
