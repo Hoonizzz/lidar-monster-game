@@ -1,5 +1,11 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {profile,HeartbeatClock,playHeartbeat}=require('./nightmare-audio');
+const {Atmosphere}=require('./nightmare-audio');
+test('spatial ambience pans toward the source, attenuates walls, and stays silent while paused',()=>{
+ const pans=[],volumes=[],sources=[];const node=()=>({connect(){return this},disconnect(){}}),param=()=>({value:0,setValueAtTime(){},exponentialRampToValueAtTime(v){volumes.push(v)}});
+ const ctx={state:'running',currentTime:0,destination:{},createGain:()=>({...node(),gain:param()}),createBiquadFilter:()=>({...node(),frequency:param()}),createStereoPanner(){const p={...node(),pan:param()};pans.push(p);return p},createOscillator(){const s={...node(),frequency:param(),start(){sources.push(this)},stop(){}};return s}};
+ const a={id:'F1',role:'finder',x:0,y:0,z:0,yaw:0,state:'healthy'},s={id:'S',role:'santa',x:4,y:0,z:0},game={time:0,agents:[a,s],santa:s,los:()=>true},sound=new Atmosphere();sound.update(ctx,game,a,false);assert.equal(sources.length,0);sound.update(ctx,game,a,true);assert.equal(sources.length,1);assert.equal(pans[0].pan.value,1);const clearVolume=Math.max(...volumes);volumes.length=0;game.time=1;s.x=-4;game.los=()=>false;sound.update(ctx,game,a,true);assert.equal(pans[1].pan.value,-1);assert.ok(Math.max(...volumes)<clearVolume*.3);game.time=2;sound.update(ctx,game,a,false);assert.equal(sources.length,2);sound.reset();assert.equal(sound.positions.size,0);
+});
 test('straight-line proximity raises heart rate from 62 to 174 BPM',()=>{
  assert.equal(profile(30).bpm,62);assert.equal(profile(14).bpm,62);
  assert.equal(profile(7).bpm,118);assert.equal(profile(0).bpm,174);

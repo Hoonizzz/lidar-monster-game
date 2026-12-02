@@ -24,10 +24,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Test game rules and audio
-        run: node --test nightmare.test.js nightmare-audio.test.js nightmare-map.test.js
+        run: node --test nightmare.test.js nightmare-audio.test.js nightmare-map.test.js nightmare-entities.test.js
       - name: Prepare static game files
         run: |
           mkdir -p _site/asset/models
+          cp nightmare-entities.js lidar_monster.glb lidar_monster.ply lidar_monster_points.npy forgotten_blueprint.glb _site/
           cp index.html nightmare-engine.js nightmare-audio.js nightmare-map.js nightmare-game.js _site/
           cp asset/models/Map2.json asset/models/Map2.bin.gz asset/models/Map2.nav.gz _site/asset/models/
           touch _site/.nojekyll
