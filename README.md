@@ -1,20 +1,28 @@
 # Trapped in Avery
 
-A first-person LiDAR horror game set inside Avery. Explore a dark architectural environment, collect three lost blueprint clues, and escape a pursuing monster with three AI teammates.
+A first-person LiDAR escape-horror game about **four agents trapped inside Avery Hall**. Find three paper clues, avoid the monster, and escape the building.
 
 **[Play in your browser](https://hoonizzz.github.io/lidar-monster-game/)**
+
+## Story
+
+**AAD, AUD, RED, and CDP are trapped inside Avery Hall.** A monster patrols the building, making every corridor and staircase a potential encounter. The agents must search the dark interior for **three paper clues** while staying out of its reach.
+
+LiDAR reveals fragments of the space and helps the team locate the clues. The papers appear as golden rolled blueprints in the game. Each one is **a clue the agents must recover to escape**. Collecting all three unlocks the exit and starts the monster's final pursuit.
+
+The objective is to find the papers, survive the pursuit, and get the agents out of Avery Hall. The player controls one agent while the remaining three act as autonomous AI teammates.
 
 ![The monster pursuing a player through the scanned environment](deliverables/Trapped_in_Avery_Capture_Pack_2026-12-02/screenshots/16_monster_chase_near.png)
 
 ## How to play
 
-1. Choose **AAD, AUD, RED, or CDP**. You control one student; the other three explore independently as AI teammates.
+1. Choose **AAD, AUD, RED, or CDP**. You control one agent; the other three explore independently as AI teammates.
 2. Use LiDAR to reveal the building, other characters, and clues. Players and the monster start at randomized safe positions each run.
-3. Find the **three golden blueprint clues** and hold **F** nearby to collect them. Collection progress is shared across the team.
+3. Find the **three paper clues**, shown as golden rolled blueprints, and hold **F** nearby to collect them. Collection progress is shared across the team.
 4. Collecting all three clues unlocks the exit and triggers the monster's **final pursuit**.
-5. Reach the green exit marker to escape. Get all four students out for a perfect victory.
+5. Reach the green exit marker to escape. Get all four agents out for a perfect victory.
 
-A match lasts up to **10 minutes**. Every student can discover clues, collect them, use potions, rescue teammates, and escape. This is a single-player game with AI companions, not online multiplayer.
+A match lasts up to **10 minutes**. Every agent can discover clues, collect them, use potions, rescue teammates, and escape. This is a single-player game with AI companions, not online multiplayer.
 
 ## Choose your character
 
@@ -27,7 +35,7 @@ A match lasts up to **10 minutes**. Every student can discover clues, collect th
 
 All four characters appear as **white or light-gray point clouds**. Walking, running, idle, and turning motion is procedurally animated from the supplied models' separate body parts. Accessories stay attached while the characters move.
 
-![All four GSAPP students, left to right: AAD, AUD, RED, CDP](deliverables/Trapped_in_Avery_Capture_Pack_2026-12-02/screenshots/12_four_characters.png)
+![All four GSAPP agents, left to right: AAD, AUD, RED, CDP](deliverables/Trapped_in_Avery_Capture_Pack_2026-12-02/screenshots/12_four_characters.png)
 
 ## Controls
 
@@ -71,7 +79,7 @@ Scanning consumes charge. Collecting a clue or using a potion restores **20,000 
 |---|---|
 | **Cyan / blue-green** | Nearby scanned environment surfaces |
 | **Mint / green** | More distant scanned surfaces within the scan range |
-| **White / light gray** | Students and a non-pursuing monster |
+| **White / light gray** | Agents and a non-pursuing monster |
 | **Red** | A monster in active pursuit |
 | **Golden yellow — #FFD54A** | Blueprint clues |
 | **Amber** | Locked exit marker |
@@ -92,13 +100,13 @@ Audio helps communicate danger: the heartbeat speeds up as the monster gets clos
 
 ### Damage, capture, and rescue
 
-- Each student starts with **two health points**. One hit injures them; a second hit downs them.
+- Each agent starts with **two health points**. One hit injures them; a second hit downs them.
 - Confirmed damage briefly adds a **red edge gradient for about 0.85 seconds** and **subtle screen shake for about 0.32 seconds**. Reduced-motion settings retain the red feedback while disabling shake.
-- The monster can capture a downed student and carry them to the **pink holding-area marker**.
-- A teammate must hold **F continuously for five seconds**, near the holding area, within the **30-second rescue window**. A rescued student returns with one health point.
-- Healing potions restore an injured student to full health. Speed potions give a **30% movement boost for four seconds**.
+- The monster can capture a downed agent and carry them to the **pink holding-area marker**.
+- A teammate must hold **F continuously for five seconds**, near the holding area, within the **30-second rescue window**. A rescued agent returns with one health point.
+- Healing potions restore an injured agent to full health. Speed potions give a **30% movement boost for four seconds**.
 
-## Blueprint clues and waypoint icons
+## Paper clues and waypoint icons
 
 Blueprint clues resemble **rolled paper tied with a ribbon**. Each clue uses **6,000 golden-yellow points**, with a 1.5 px core point size, subtle glow, floating motion, and rotation.
 
@@ -112,7 +120,7 @@ The exit and holding-area icons are **pass-through signs**, not solid obstacles.
 
 ## AI simulation and path analysis
 
-Select **AI simulation** in the start menu to let all four students act autonomously. Each student maintains its own observations and explores, searches for clues, avoids the monster, and attempts to escape. Agents use the building's navigation graph and physical stair traversal rather than teleporting between floors.
+Select **AI simulation** in the start menu to let all four agents act autonomously. Each agent maintains its own observations and explores, searches for clues, avoids the monster, and attempts to escape. Agents use the building's navigation graph and physical stair traversal rather than teleporting between floors.
 
 The analysis panel shows the observed agent's remembered space, last sightings, and planned route. In simulation mode, its speed button cycles through **1x, 2x, and 4x**.
 
@@ -151,7 +159,7 @@ The committed runtime map files are sufficient to play. The large original OBJ/M
 | `nightmare-game.js` | Game integration, WebGL point rendering, input, and analysis |
 | `nightmare-engine.js` | Gameplay rules, perception, AI, objectives, capture, and rescue |
 | `nightmare-map.js` | Map loading, surface raycasts, layered navigation, and movement |
-| `nightmare-entities.js` | Monster, student, and blueprint models and point-cloud behavior |
+| `nightmare-entities.js` | Monster, agent, and paper-clue models and point-cloud behavior |
 | `nightmare-landmarks.js` | Pass-through exit and holding-area icons |
 | `nightmare-feedback.js` | Confirmed-hit gradient and screen shake |
 | `nightmare-audio.js` | Heartbeat, pickup feedback, and spatial ambience |
